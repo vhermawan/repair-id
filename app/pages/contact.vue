@@ -1,8 +1,13 @@
 <template>
   <div>
+    <HomeSideMenu />
     <ContactHero />
-    <ContactSteps />
+    <CustomProjectOrder />
     <ContactForm />
-    <TheFooter />
+    <HomeContact />
   </div>
 </template>
+
+<script setup lang="ts">
+definePageMeta({ layout: 'home' })
+</script>
