@@ -1,82 +1,89 @@
 <template>
-  <section class="w-full flex flex-col gap-10 lg:gap-[64px] p-[64px_20px] lg:p-[104px_48px] bg-[#E3DFD3]">
+  <section id="inquiry" class="w-full px-5 pt-8 pb-20 lg:pl-[13vw] lg:pr-[5.26vw] lg:pt-0 lg:pb-[4vw]">
     <div
       v-motion
       :initial="{ opacity: 0, y: 24 }"
       :visible-once="{ opacity: 1, y: 0, transition: { duration: 500 } }"
-      class="w-full flex flex-col lg:flex-row gap-8 lg:gap-[80px] lg:justify-between items-start"
+      class="flex flex-col gap-5 lg:flex-row lg:justify-between lg:items-start"
     >
-      <div class="lg:w-[620px] flex flex-col gap-[18px]">
-        <h2 class="font-dm-sans font-bold type-display-sm text-navy whitespace-pre-line">
-          {{ t('contactPage.form.heading') }}
-        </h2>
-        <p class="lg:w-[420px] font-dm-sans type-body text-[#0C2244]">
-          {{ t('contactPage.form.body') }}
-        </p>
-      </div>
-
-      <dl class="w-full lg:w-[300px] shrink-0 grid grid-cols-2 lg:grid-cols-1 gap-5">
-        <div v-for="item in contacts" :key="item.labelKey" class="flex flex-col gap-[5px]">
-          <dt class="font-dm-sans font-medium type-micro tracking-[1.2px] text-blue-accent">{{ t(item.labelKey) }}</dt>
-          <dd class="m-0 font-dm-sans type-body-sm text-navy break-words">
-            <a v-if="item.href" :href="item.href" target="_blank" rel="noopener noreferrer" class="hover:underline">{{ item.value }}</a>
-            <template v-else>{{ item.value }}</template>
-          </dd>
-        </div>
-      </dl>
+      <h2 class="font-dm-sans text-[36px] leading-[1.2] tracking-[0.05em] uppercase text-black whitespace-pre-line lg:text-[4.17vw]">
+        {{ t('contactPage.form.heading') }}
+      </h2>
+      <p class="max-w-[420px] font-dm-sans text-base leading-[1.25] text-black lg:mt-[6.2vw] lg:w-[15.26vw] lg:max-w-none lg:text-[clamp(14px,1.04vw,20px)]">
+        {{ t('contactPage.form.body') }}
+      </p>
     </div>
 
     <form
       v-motion
       :initial="{ opacity: 0, y: 32 }"
       :visible-once="{ opacity: 1, y: 0, transition: { duration: 600, delay: 100 } }"
-      class="w-full flex flex-col gap-7 p-6 lg:p-[40px] bg-cream"
+      class="mt-12 flex flex-col gap-8 lg:mt-[4.75vw] lg:flex-row lg:gap-[6.22vw]"
       @submit.prevent="submit"
     >
-      <div class="w-full flex flex-col lg:flex-row gap-7 lg:gap-[32px]">
-        <label class="flex-1 flex flex-col gap-2">
-          <span class="font-dm-sans font-medium type-micro tracking-[1.2px] text-[#0C2244]">{{ t('contactPage.form.name') }}</span>
-          <input v-model.trim="form.name" type="text" required autocomplete="name" :placeholder="t('contactPage.form.namePlaceholder')" :class="fieldClass" />
-        </label>
-        <label class="flex-1 flex flex-col gap-2">
-          <span class="font-dm-sans font-medium type-micro tracking-[1.2px] text-[#0C2244]">{{ t('contactPage.form.company') }}</span>
-          <input v-model.trim="form.company" type="text" autocomplete="organization" :placeholder="t('contactPage.form.companyPlaceholder')" :class="fieldClass" />
+      <div class="flex flex-col gap-8 lg:w-[35.57vw] lg:shrink-0 lg:gap-[4.17vw]">
+        <label v-for="field in fields" :key="field.key" class="flex flex-col gap-1 lg:gap-[0.21vw]">
+          <span :class="labelClass">
+            {{ t(field.labelKey) }} <span class="text-[#C23A1B]" aria-hidden="true">*</span>
+          </span>
+          <input
+            v-model.trim="form[field.key]"
+            :type="field.type"
+            :autocomplete="field.autocomplete"
+            :placeholder="t(field.placeholderKey)"
+            required
+            :class="[fieldClass, 'h-12 lg:h-[3.13vw]']"
+          />
         </label>
       </div>
 
-      <fieldset class="w-full m-0 p-0 border-0">
-        <legend class="mb-3 p-0 font-dm-sans font-medium type-micro tracking-[1.2px] text-[#0C2244]">{{ t('contactPage.form.category') }}</legend>
-        <div class="flex flex-wrap gap-[10px]">
-          <button
-            v-for="key in categories" :key="key"
-            type="button"
-            :aria-pressed="form.category === key"
-            class="px-[18px] py-[11px] rounded-xl font-dm-sans type-body-sm whitespace-nowrap transition-colors"
-            :class="form.category === key
-              ? 'bg-navy text-cream font-semibold'
-              : 'bg-transparent text-navy [outline:1px_solid_#06142833] [outline-offset:-0.5px] hover:bg-navy/5'"
-            @click="form.category = key"
-          >
-            {{ t(key) }}
-          </button>
-        </div>
-      </fieldset>
+      <div class="flex flex-col gap-8 lg:flex-1 lg:min-w-0 lg:gap-[4.17vw]">
+        <fieldset class="m-0 p-0 border-0 min-w-0">
+          <legend :class="[labelClass, 'p-0']">
+            {{ t('contactPage.form.category') }} <span class="text-[#C23A1B]" aria-hidden="true">*</span>
+          </legend>
+          <div class="mt-4 flex flex-wrap gap-2 lg:mt-[1.67vw] lg:gap-[0.42vw]">
+            <button
+              v-for="key in categories"
+              :key="key"
+              type="button"
+              :aria-pressed="form.category === key"
+              class="h-9 px-4 rounded-full font-dm-sans text-base leading-none whitespace-nowrap transition-colors lg:h-[1.8vw] lg:px-[0.79vw] lg:text-[clamp(13px,1.04vw,20px)]"
+              :class="form.category === key
+                ? 'bg-black text-white'
+                : 'bg-transparent text-black border-[0.5px] border-[#B4B4B4] hover:border-black'"
+              @click="form.category = key"
+            >
+              {{ t(key) }}
+            </button>
+          </div>
+        </fieldset>
 
-      <label class="w-full flex flex-col gap-2">
-        <span class="font-dm-sans font-medium type-micro tracking-[1.2px] text-[#0C2244]">{{ t('contactPage.form.needs') }}</span>
-        <textarea v-model.trim="form.needs" required rows="5" :placeholder="t('contactPage.form.needsPlaceholder')" :class="[fieldClass, 'resize-y']" />
-      </label>
+        <div class="flex flex-col">
+          <label class="flex flex-col gap-1 lg:gap-[0.21vw]">
+            <span :class="labelClass">
+              {{ t('contactPage.form.needs') }} <span class="text-[#C23A1B]" aria-hidden="true">*</span>
+            </span>
+            <textarea
+              v-model.trim="form.needs"
+              required
+              rows="6"
+              :placeholder="t('contactPage.form.needsPlaceholder')"
+              :class="[fieldClass, 'py-2 resize-y leading-[1.75] lg:h-[17.03vw]']"
+            />
+          </label>
 
-      <div class="w-full flex flex-col lg:flex-row gap-7 lg:gap-[32px] lg:items-end">
-        <label class="w-full lg:w-[520px] shrink-0 flex flex-col gap-2">
-          <span class="font-dm-sans font-medium type-micro tracking-[1.2px] text-[#0C2244]">{{ t('contactPage.form.whatsapp') }}</span>
-          <input v-model.trim="form.whatsapp" type="tel" required autocomplete="tel" placeholder="+62 ..." :class="fieldClass" />
-        </label>
-        <div class="flex-1 flex lg:justify-end lg:pb-1">
-          <button type="submit" class="w-full lg:w-fit flex items-center justify-center gap-[10px] px-8 py-4 bg-blue-accent rounded-xl font-dm-sans font-semibold type-cta text-cream transition-opacity hover:opacity-90">
-            <span>{{ t('contactPage.form.submit') }}</span>
-            <Icon name="lucide:arrow-right" size="17" />
-          </button>
+          <div class="mt-6 flex items-end justify-between gap-4 lg:mt-[1.67vw]">
+            <p class="font-dm-sans text-sm text-[#C23A1B] lg:pl-[0.57vw] lg:text-[clamp(13px,0.94vw,18px)]">
+              * {{ t('contactPage.form.required') }}
+            </p>
+            <button
+              type="submit"
+              class="h-12 px-8 rounded-full bg-[#2042EA] font-dm-sans text-base uppercase text-white transition-colors hover:bg-black lg:h-[3.23vw] lg:w-[8.13vw] lg:px-0 lg:text-[clamp(13px,0.94vw,18px)]"
+            >
+              {{ t('contactPage.form.submit') }}
+            </button>
+          </div>
         </div>
       </div>
     </form>
@@ -86,17 +93,19 @@
 <script setup lang="ts">
 const { t } = useI18n()
 
-const WHATSAPP_NUMBER = '6282258044904'
 const EMAIL = 'carissa@repairproject.id'
 
-const fieldClass = 'w-full py-[14px] bg-transparent border-0 border-b border-[#06142833] font-dm-sans text-[15px] text-navy placeholder:text-[#06142866] outline-none focus:border-blue-accent transition-colors'
+const labelClass = 'font-dm-sans text-lg leading-[1.3] text-[#111827] lg:text-[1.25vw]'
+const fieldClass = 'w-full px-3 bg-transparent border border-[#E2DED2] rounded-none font-dm-sans text-lg text-black placeholder:text-[#9CA3AF] outline-none transition-colors focus:border-[#2042EA] lg:px-[0.63vw] lg:text-[1.25vw]'
 
-const contacts = computed(() => [
-  { labelKey: 'contactPage.info.email', value: EMAIL, href: `mailto:${EMAIL}` },
-  { labelKey: 'contactPage.info.whatsapp', value: '+62 822-5804-4904', href: `https://wa.me/${WHATSAPP_NUMBER}` },
-  { labelKey: 'contactPage.info.site', value: 'Bandung' },
-  { labelKey: 'contactPage.info.response', value: t('contactPage.info.responseValue') },
-])
+type FieldKey = 'name' | 'phone' | 'email' | 'company'
+
+const fields: { key: FieldKey, type: string, autocomplete: string, labelKey: string, placeholderKey: string }[] = [
+  { key: 'name', type: 'text', autocomplete: 'name', labelKey: 'contactPage.form.name', placeholderKey: 'contactPage.form.namePlaceholder' },
+  { key: 'phone', type: 'tel', autocomplete: 'tel', labelKey: 'contactPage.form.phone', placeholderKey: 'contactPage.form.phonePlaceholder' },
+  { key: 'email', type: 'email', autocomplete: 'email', labelKey: 'contactPage.form.email', placeholderKey: 'contactPage.form.emailPlaceholder' },
+  { key: 'company', type: 'text', autocomplete: 'organization', labelKey: 'contactPage.form.company', placeholderKey: 'contactPage.form.companyPlaceholder' },
+]
 
 const categories = [
   'contactPage.form.cat.design',
@@ -107,19 +116,21 @@ const categories = [
 
 const form = reactive({
   name: '',
+  phone: '',
+  email: '',
   company: '',
   category: categories[0],
   needs: '',
-  whatsapp: '',
 })
 
 function submit() {
   const details = [
     `${t('contactPage.form.name')}: ${form.name}`,
-    form.company && `${t('contactPage.form.company')}: ${form.company}`,
+    `${t('contactPage.form.phone')}: ${form.phone}`,
+    `${t('contactPage.form.email')}: ${form.email}`,
+    `${t('contactPage.form.company')}: ${form.company}`,
     `${t('contactPage.form.category')}: ${t(form.category)}`,
-    `${t('contactPage.form.whatsapp')}: ${form.whatsapp}`,
-  ].filter(Boolean)
+  ]
   const subject = `${t('contactPage.form.emailSubject')} — ${t(form.category)} — ${form.name}`
   const body = `${details.join('\n')}\n\n${form.needs}`
   window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
